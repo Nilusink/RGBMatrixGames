@@ -58,7 +58,7 @@ bool Menu::settingsPage(uint8_t button_presses)
     m.fillRect(0, 0, 64, 32, matrix::rgb(BG_COLOR));
 
     // general settings
-    m.setTextColor(matrix::rgb(FG_COLOR));
+    m.display->setTextColor(matrix::rgb(FG_COLOR));
 
     uint i_setting = 0;
     // for (auto &[name, value]: g[current_page]->getSettings())
@@ -87,18 +87,18 @@ bool Menu::settingsPage(uint8_t button_presses)
     {
         const char *name = settings_values[i_setting].first;
         double value = settings_values[i_setting].second.first;
-        m.setCursor(2, 3 + 10 * i_setting);
+        m.display->setCursor(2, 3 + 10 * i_setting);
 
         if (i_setting == selected_item)
         {
-            m.setTextColor(matrix::rgb(BG_COLOR));
+            m.display->setTextColor(matrix::rgb(BG_COLOR));
             m.fillRect(0, 3 + 10 * i_setting - 1, 64, 9, matrix::rgb(FG_COLOR));
         }
         else
         {
-            m.setTextColor(matrix::rgb(FG_COLOR));
+            m.display->setTextColor(matrix::rgb(FG_COLOR));
         }
-        m.printf("%s: %.2lf", name, value);
+        m.display->printf("%s: %.2lf", name, value);
     }
 
     return true;
@@ -111,7 +111,7 @@ void Menu::update_page()
     m.fillRect(0, 0, 64, 32, matrix::rgb(BG_COLOR));
 
     // print current game
-    m.setTextColor(matrix::rgb(FG_COLOR));
+    m.display->setTextColor(matrix::rgb(FG_COLOR));
     g[current_page]->drawTitle();
 
     // left arrow

@@ -21,8 +21,10 @@
 
 
 #define BG_COLOR 0, 0, 0
-#define WALL_COLOR 255, 255, 255
-#define BIRD_COLOR 255, 0, 125
+#define WALL_COLOR 0, 130, 10
+#define BIRD_COLOR 255, 255, 0
+#define BIRD_BEAK_COLOR 247, 87, 12
+#define BIRD_PUPIL_COLOR 32, 32, 105
 #define TEXT_COLOR 255, 0, 0
 
 

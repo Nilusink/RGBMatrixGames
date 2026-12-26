@@ -89,7 +89,7 @@ void Matrix::fillAntiAliaseRect(double x, double y, double width, double height,
         rgb(
             color.r * top_multiplier,
             color.g * top_multiplier,
-            color.g * top_multiplier));
+            color.b * top_multiplier));
 
     /// bottom
     display->fillRect(
@@ -100,7 +100,7 @@ void Matrix::fillAntiAliaseRect(double x, double y, double width, double height,
         rgb(
             color.r * bottom_multiplier,
             color.g * bottom_multiplier,
-            color.g * bottom_multiplier));
+            color.b * top_multiplier));
 
     /// left
     display->fillRect(
@@ -111,7 +111,7 @@ void Matrix::fillAntiAliaseRect(double x, double y, double width, double height,
         rgb(
             color.r * left_multiplier,
             color.g * left_multiplier,
-            color.g * left_multiplier));
+            color.b * top_multiplier));
 
     /// right
     display->fillRect(
@@ -122,7 +122,7 @@ void Matrix::fillAntiAliaseRect(double x, double y, double width, double height,
         rgb(
             color.r * right_multiplier,
             color.g * right_multiplier,
-            color.g * right_multiplier));
+            color.b * top_multiplier));
 
     // upper left pixel
     display->drawPixel(
@@ -131,7 +131,7 @@ void Matrix::fillAntiAliaseRect(double x, double y, double width, double height,
         rgb(
             color.r * min(left_multiplier, top_multiplier),
             color.g * min(left_multiplier, top_multiplier),
-            color.g * min(left_multiplier, top_multiplier)));
+            color.b * min(left_multiplier, top_multiplier)));
 }
 
 

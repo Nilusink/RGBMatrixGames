@@ -147,7 +147,7 @@ void Flappy::render()
                 disp_pos + WALL_THICKNESS + 1,
                 0,
                 2,
-                wall_heights[n_wall],
+                wall_heights[n_wall] + 1,
                 matrix::rgb(BG_COLOR)
             );
 
@@ -190,18 +190,43 @@ void Flappy::render()
 
     // eyes
     if (bird_vel_y >= 0)
-        m.drawPixel(
+    {
+        // down
+        m.fillRect(
+            BIRD_X,
+            bird_y,
+            2,
+            2,
+            matrix::rgb(255, 255, 255)
+        );
+        m.display->drawPixel(
             BIRD_X,
             bird_y + 1,
-            matrix::rgb(0, 255, 0)
+            matrix::rgb(BIRD_PUPIL_COLOR)
         );
+        // m.display->drawLine(
+        //     BIRD_X-1, bird_y,
+        //     BIRD_X-1, bird_y+1,
+        //     matrix::rgb(BIRD_BEAK_COLOR)
+        // );
+    }
 
     if (bird_vel_y <= 0)
-        m.drawPixel(
+    {
+        // up
+        m.fillRect(
             BIRD_X,
-            bird_y - 1,
-            matrix::rgb(0, 255, 0)
+            bird_y-2,
+            2,
+            2,
+            matrix::rgb(255, 255, 255)
         );
+        m.display->drawPixel(
+            BIRD_X + 1,
+            bird_y - 1,
+            matrix::rgb(BIRD_PUPIL_COLOR)
+        );
+    }
 
     /// clear previous number
     m.fillRect(
@@ -271,11 +296,11 @@ const char *Flappy::getName()
 
 void Flappy::drawTitle()
 {
-    m.setCursor(14, 7);
-    m.print("Flappy");
+    m.display->setCursor(14, 7);
+    m.display->print("Flappy");
 
-    m.setCursor(17, 16);
-    m.print("Bird");
+    m.display->setCursor(17, 16);
+    m.display->print("Bird");
 }
 
 

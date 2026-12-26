@@ -212,8 +212,8 @@ const char *Snake::getName()
 
 void Snake::drawTitle()
 {
-    m.setCursor(18, 13);
-    m.print("Snake");
+    m.display->setCursor(18, 13);
+    m.display->print("Snake");
 }
 
 
