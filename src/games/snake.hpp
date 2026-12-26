@@ -24,6 +24,8 @@ namespace snake
     class Snake : public base::BaseGame
     {
         private:
+            double step_time = STEP_TIME;
+
             matrix::Matrix &m;
             controller::Controller &control;
             base::point_t positions[GAME_SIZE_X * GAME_SIZE_Y];
@@ -46,6 +48,10 @@ namespace snake
             void game_over_screen() override;
             void reset() override;
 
-            const char *getName();
+            const char *getName() override;
+            void drawTitle() override;
+
+            std::vector<std::pair<const char*, std::pair<double, double>>> getSettings() override;
+            void setSetting(uint setting_id, double value) override;
     };
 }

@@ -20,6 +20,8 @@ namespace menu
             const std::array<base::BaseGame *, 2> &g;
             uint8_t current_page = 0;
 
+            int selected_item = 0;
+
         public:
             Menu(
                 matrix::Matrix &mat,
@@ -30,6 +32,8 @@ namespace menu
             void nextPage();
             void prevPage();
             uint8_t getPage();
+
+            bool settingsPage(uint8_t button_presses);
 
             void update_page();
             void reset();

@@ -59,6 +59,7 @@ void loop()
         }
 
         // go into menu
+        bool in_settings = false;
         if (buttons & JOY_DEPRESS)
         {
             in_menu = true;
@@ -68,14 +69,38 @@ void loop()
             {
                 buttons = c.getButtons();
 
-                if (buttons & JOY_LEFT)
-                    men.prevPage();
-                
-                else if (buttons & JOY_RIGHT)
-                    men.nextPage();
-                
-                else if (buttons & JOY_ARROWS)
-                    in_menu = false;
+                if (in_settings)
+                {
+                    if (buttons & JOY_ARROWS)
+                    {
+                        if (!men.settingsPage(buttons))
+                        {
+                            in_settings = false;
+                            men.reset();
+                        }
+
+                        delay(200);
+                    }
+                }
+                else
+                {
+                    if (buttons & JOY_ARROWS)
+                    {
+                        if (buttons & JOY_LEFT)
+                            men.prevPage();
+                        
+                        else if (buttons & JOY_RIGHT)
+                            men.nextPage();
+                        
+                        else if (buttons & JOY_UP)
+                            in_menu = false;
+                        
+                        else if (buttons & JOY_DOWN)
+                            in_settings = true;
+                        
+                        delay(200);
+                    }
+                }
             }
         }
 
