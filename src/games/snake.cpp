@@ -6,9 +6,8 @@
 
 using namespace snake;
 
-const char *Snake::name = "Snake";
 
-Snake::Snake(RGB64x32MatrixPanel_I2S_DMA &mat, controller::Controller &controller)
+Snake::Snake(matrix::Matrix &mat, controller::Controller &controller)
  : m(mat), control(controller)
 {
     reset_snake();
@@ -30,7 +29,29 @@ void Snake::reset_snake()
 void Snake::generate_apple()
 {
     // delete last apple
-    apple_pos = {random(0, GAME_SIZE_X), random(0, GAME_SIZE_Y)};
+    bool inside;
+    for (;;)
+    {
+        apple_pos = {random(0, GAME_SIZE_X), random(0, GAME_SIZE_Y)};
+
+        // check if inside of snake
+        inside = false;
+        for (uint i = 0; i < size; i++)
+        {
+            if (
+                apple_pos.x == positions[i].x
+                && apple_pos.y == positions[i].y
+            )
+            {
+                inside = true;
+                break;
+            }
+        }
+
+        // exit loop if apple is not inside snake
+        if (!inside)
+            break;
+    }
 }
 
 
@@ -75,9 +96,9 @@ bool Snake::step(double delta)
     }
 
     // move steps (according to time delta)
-    while (time_since_step > STEP_TIME)
+    while (time_since_step > step_time)
     {
-        time_since_step -= STEP_TIME;
+        time_since_step -= step_time;
 
         // move all parts one back
         for (int i = size; i > 0; i--)
@@ -113,7 +134,29 @@ bool Snake::step(double delta)
         || !(0 <= positions[0].y && positions[0].y < GAME_SIZE_Y)
     )
     {
-        return false;
+        if (loop_walls)
+        {
+            if (positions[0].x < 0)
+            {
+                positions[0].x = GAME_SIZE_X - 1;
+            }
+            else if (positions[0].x >= GAME_SIZE_X)
+            {
+                positions[0].x = 0;
+            }
+            else if (positions[0].y < 0)
+            {
+                positions[0].y = GAME_SIZE_Y - 1;
+            }
+            else if (positions[0].y >= GAME_SIZE_Y)
+            {
+                positions[0].y = 0;
+            }
+        }
+        else
+        {
+            return false;
+        }
     }
 
 
@@ -201,11 +244,40 @@ void Snake::reset()
     reset_snake();
     generate_apple();
 
-    matrix::clear(m, {BG_COLOR});
+    m.clear({BG_COLOR});
 }
 
 
 const char *Snake::getName()
 {
     return "Snake";
+}
+
+
+void Snake::drawTitle()
+{
+    m.display->setCursor(18, 13);
+    m.display->print("Snake");
+}
+
+
+std::vector<std::pair<const char*, std::array<double, 4>>> Snake::getSettings()
+{
+    return {
+        {"time", {step_time, .01, 0.01, 1}},
+        {"loop", {(double)loop_walls, 1, 0, 1}}
+    };
+}
+
+
+void Snake::setSetting(uint setting_id, double value)
+{
+    switch (setting_id)
+    {
+        case 0:
+            step_time = value;
+        
+        case 1:
+            loop_walls = value;
+    }
 }

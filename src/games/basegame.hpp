@@ -1,5 +1,6 @@
 #pragma once
 
+#include <vector>
 
 namespace base
 {
@@ -39,6 +40,7 @@ namespace base
         }
     };
 
+
     class BaseGame
     {
         public:
@@ -74,5 +76,22 @@ namespace base
              * 
             */
             virtual const char *getName();
+
+            /**
+             * @brief get the title position (left 8bit=x, right 8bit=y)
+            */
+            virtual void drawTitle();
+
+            /**
+             * @brief returns list of (setting name, (value, step, min, max))
+             * 
+            */
+            virtual std::vector<std::pair<const char*, std::array<double, 4>>> getSettings();
+
+            /**
+             * @brief change a setting
+             * 
+            */
+            virtual void setSetting(uint setting_id, double value);
     };
 }

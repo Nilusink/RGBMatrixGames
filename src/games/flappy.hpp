@@ -1,7 +1,7 @@
-#include <ESP32-RGB64x32MatrixPanel-I2S-DMA.h>
-#include <cmath>
 #include "controller.hpp"
 #include "basegame.hpp"
+#include "display.hpp"
+#include "panel_config.h"
 
 
 #define GRAVITY 0.15
@@ -9,9 +9,9 @@
 #define WORLD_START_VEL 10
 #define WALL_DISTANCE 20
 #define WALL_THICKNESS 4
-#define WALL_GAP_HEIGHT 10
+#define WALL_GAP_HEIGHT 12
 #define MIN_WALL_HEIGHT 2
-#define MAX_WALL_HEIGHT ((Y_SIZE - MIN_WALL_HEIGHT) - WALL_GAP_HEIGHT)
+#define MAX_WALL_HEIGHT ((PANEL_HEIGHT - MIN_WALL_HEIGHT) - WALL_GAP_HEIGHT)
 #define FIRST_WALL 40
 
 #define JUMP_SPEED -.04
@@ -21,8 +21,10 @@
 
 
 #define BG_COLOR 0, 0, 0
-#define WALL_COLOR 255, 255, 255
-#define BIRD_COLOR 255, 0, 125
+#define WALL_COLOR 0, 130, 10
+#define BIRD_COLOR 255, 255, 0
+#define BIRD_BEAK_COLOR 247, 87, 12
+#define BIRD_PUPIL_COLOR 32, 32, 105
 #define TEXT_COLOR 255, 0, 0
 
 
@@ -31,7 +33,10 @@ namespace flappy
     class Flappy : public base::BaseGame
     {
         protected:
-            RGB64x32MatrixPanel_I2S_DMA &m;
+            float start_speed = WORLD_START_VEL;
+            float acc = WORLD_ACC;
+
+            matrix::Matrix &m;
             controller::Controller &control;
 
             double bird_y = BIRD_SIZE;
@@ -55,13 +60,17 @@ namespace flappy
         public:
             static const char *name;
 
-            Flappy(RGB64x32MatrixPanel_I2S_DMA &mat, controller::Controller &controller);
+            Flappy(matrix::Matrix &mat, controller::Controller &controller);
 
             bool step(double delta) override;
             void render() override;
             void game_over_screen() override;
             void reset() override;
 
-            const char *getName();
+            const char *getName() override;
+            void drawTitle() override;
+
+            std::vector<std::pair<const char*, std::array<double, 4>>> getSettings() override;
+            void setSetting(uint setting_id, double value) override;
     };
 }
