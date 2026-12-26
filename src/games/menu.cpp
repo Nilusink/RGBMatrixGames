@@ -7,7 +7,7 @@ using namespace menu;
 
 
 Menu::Menu(
-    RGB64x32MatrixPanel_I2S_DMA &mat, 
+    matrix::Matrix &mat, 
     std::array<base::BaseGame *, 2> &games
 )
  : m(mat), g(games)
@@ -117,7 +117,7 @@ void Menu::update_page()
     // left arrow
     if (current_page > 0)
     {
-        m.fillTriangle(
+        m.display->fillTriangle(
             6, 13,
             1, 16,
             6, 19,
@@ -128,7 +128,7 @@ void Menu::update_page()
     // right arrow
     if (current_page < g.size() -1)
     {
-        m.fillTriangle(
+        m.display->fillTriangle(
             58, 13,
             63, 16,
             58, 19,
@@ -144,6 +144,12 @@ void Menu::reset()
     m.fillRect(0, 0, 64, 32, matrix::rgb(BG_COLOR));
 
     // update menu
+    // write "Menu"
+    m.display->setCursor(22, 3);
+    m.display->setTextColor(matrix::rgb(FG_COLOR));
+
+    m.display->print("Menu");
+
     update_page();
 
     // reset menu values

@@ -1,6 +1,6 @@
-#include <ESP32-RGB64x32MatrixPanel-I2S-DMA.h>
 #include <cmath>
 
+#include "panel_config.h"
 #include "controller.hpp"
 #include "basegame.hpp"
 #include "display.hpp"
@@ -15,8 +15,8 @@
 #define APPLE_COLOR 255, 0, 0
 #define SNAKE_SIZE_MULTIPLIER 4
 
-#define GAME_SIZE_X X_SIZE / SNAKE_SIZE_MULTIPLIER
-#define GAME_SIZE_Y Y_SIZE / SNAKE_SIZE_MULTIPLIER
+#define GAME_SIZE_X PANEL_WIDTH / SNAKE_SIZE_MULTIPLIER
+#define GAME_SIZE_Y PANEL_HEIGHT / SNAKE_SIZE_MULTIPLIER
 
 
 namespace snake
@@ -26,7 +26,7 @@ namespace snake
         private:
             double step_time = STEP_TIME;
 
-            RGB64x32MatrixPanel_I2S_DMA &m;
+            matrix::Matrix &m;
             controller::Controller &control;
             base::point_t positions[GAME_SIZE_X * GAME_SIZE_Y];
             base::point_t apple_pos;
@@ -39,7 +39,9 @@ namespace snake
             void generate_apple();
 
         public:
-            Snake(RGB64x32MatrixPanel_I2S_DMA &mat, controller::Controller &controller);
+            static const char *name;
+
+            Snake(matrix::Matrix &mat, controller::Controller &controller);
 
             bool step(double delta) override;
             void render() override;

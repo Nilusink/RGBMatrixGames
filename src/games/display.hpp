@@ -1,11 +1,7 @@
 #pragma once
 
-#include <ESP32-RGB64x32MatrixPanel-I2S-DMA.h>
+#include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
 #include "Arduino.h"
-
-
-#define X_SIZE 64
-#define Y_SIZE 32
 
 
 namespace matrix
@@ -28,9 +24,24 @@ namespace matrix
 
     uint16_t rgb(rgb_t color);
 
-    void reset();
-    void clear(RGB64x32MatrixPanel_I2S_DMA &mat);
-    void clear(RGB64x32MatrixPanel_I2S_DMA &mat, rgb_t color);
 
-    void fillAntiAliaseRect(RGB64x32MatrixPanel_I2S_DMA &mat, double x, double y, double width, double height, rgb_t color);
+    class Matrix
+    {
+        private:
+            HUB75_I2S_CFG config;
+            HUB75_I2S_CFG::i2s_pins pins;
+
+        public:
+            MatrixPanel_I2S_DMA *display = nullptr;
+            Matrix();
+
+            void setup();
+
+            void clear();
+            void clear(rgb_t color);
+
+            void fillAntiAliaseRect(double x, double y, double width, double height, rgb_t color);
+            void fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
+            void drawPixel(int16_t x, int16_t y, uint16_t color);
+    };
 }

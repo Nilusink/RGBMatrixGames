@@ -1,10 +1,10 @@
 #pragma once
 
-#include <ESP32-RGB64x32MatrixPanel-I2S-DMA.h>
 #include <Arduino.h>
 #include <array>
 
 #include "basegame.hpp"
+#include "display.hpp"
 
 
 #define BG_COLOR 0, 0, 0
@@ -16,7 +16,7 @@ namespace menu
     class Menu
     {
         protected:
-            RGB64x32MatrixPanel_I2S_DMA &m;
+            matrix::Matrix &m;
             const std::array<base::BaseGame *, 2> &g;
             uint8_t current_page = 0;
 
@@ -24,7 +24,7 @@ namespace menu
 
         public:
             Menu(
-                RGB64x32MatrixPanel_I2S_DMA &mat,
+                matrix::Matrix &mat,
                 std::array<base::BaseGame *, 2> &games
             );
 
