@@ -8,7 +8,7 @@ using namespace snake;
 
 const char *Snake::name = "Snake";
 
-Snake::Snake(RGB64x32MatrixPanel_I2S_DMA &mat, controller::Controller &controller)
+Snake::Snake(matrix::Matrix &mat, controller::Controller &controller)
  : m(mat), control(controller)
 {
     reset_snake();
@@ -201,7 +201,7 @@ void Snake::reset()
     reset_snake();
     generate_apple();
 
-    matrix::clear(m, {BG_COLOR});
+    m.clear({BG_COLOR});
 }
 
 

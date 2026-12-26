@@ -1,14 +1,13 @@
 #include <Arduino.h>
 
 #include "flappy.hpp"
-#include "display.hpp"
 
 
 using namespace flappy;
 
 const char *Flappy::name = "Flappy Bird";
 
-Flappy::Flappy(RGB64x32MatrixPanel_I2S_DMA &mat, controller::Controller &controller)
+Flappy::Flappy(matrix::Matrix &mat, controller::Controller &controller)
  : m(mat), control(controller)
 {
     // generate walls
@@ -18,7 +17,7 @@ Flappy::Flappy(RGB64x32MatrixPanel_I2S_DMA &mat, controller::Controller &control
 
 void Flappy::init_walls()
 {
-    for (uint n_wall = 0; n_wall < X_SIZE / WALL_DISTANCE; n_wall++)
+    for (uint n_wall = 0; n_wall < PANEL_WIDTH / WALL_DISTANCE; n_wall++)
     {
         wall_heights[n_wall] = random_wall_height();
     }
@@ -28,7 +27,7 @@ void Flappy::init_walls()
 uint Flappy::random_wall_height()
 {
     // dynamicall generate walls
-    int last_wall_height = wall_heights[(int)floor(X_SIZE / WALL_DISTANCE) - 1];
+    int last_wall_height = wall_heights[(int)floor(PANEL_WIDTH / WALL_DISTANCE) - 1];
     double max_deviation = 2 + MAX_WALL_HEIGHT * (10 / world_vel);
 
     printf("speed: %f, \tmax_deviation: %f\n", world_vel, max_deviation);
@@ -52,7 +51,7 @@ bool Flappy::step(double delta)
 
         // re-assign wall-heights list
         uint n_wall = 0;
-        for (; n_wall < X_SIZE / WALL_DISTANCE; n_wall++)
+        for (; n_wall < PANEL_WIDTH / WALL_DISTANCE; n_wall++)
         {
             wall_heights[n_wall] = wall_heights[n_wall + 1];
         }
@@ -81,7 +80,7 @@ bool Flappy::step(double delta)
 
     // check for collisions
     /// floor
-    if (bird_y >= Y_SIZE)
+    if (bird_y >= PANEL_HEIGHT)
     {
         return false;
     }
@@ -119,17 +118,16 @@ void Flappy::render()
 {
     // walls
     float disp_pos;
-    for (uint n_wall = 0; n_wall < X_SIZE / WALL_DISTANCE; n_wall++)
+    for (uint n_wall = 0; n_wall < PANEL_WIDTH / WALL_DISTANCE; n_wall++)
     {
         disp_pos = (first_wall_position - world_pos) + WALL_DISTANCE * n_wall;
 
         // only draw walls that are on screen
-        if (disp_pos >= -WALL_THICKNESS && disp_pos <= X_SIZE)
+        if (disp_pos >= -WALL_THICKNESS && disp_pos <= PANEL_WIDTH)
         {
             // m.fillCircle(disp_pos, wall_heights[n_wall], 2, matrix::rgb(WALL_COLOR));
             // upper wall
-            matrix::fillAntiAliaseRect(
-                m,
+            m.fillAntiAliaseRect(
                 disp_pos,
                 0,
                 WALL_THICKNESS,
@@ -138,12 +136,11 @@ void Flappy::render()
             );
 
             // lower wall
-            matrix::fillAntiAliaseRect(
-                m,
+            m.fillAntiAliaseRect(
                 disp_pos,
                 wall_heights[n_wall] + WALL_GAP_HEIGHT,
                 WALL_THICKNESS,
-                Y_SIZE - (wall_heights[n_wall] + WALL_GAP_HEIGHT),
+                PANEL_HEIGHT - (wall_heights[n_wall] + WALL_GAP_HEIGHT),
                 {WALL_COLOR}
             );
 
@@ -162,7 +159,7 @@ void Flappy::render()
                 disp_pos + WALL_THICKNESS + 1,
                 wall_heights[n_wall] + WALL_GAP_HEIGHT,
                 2,
-                Y_SIZE - (wall_heights[n_wall] + WALL_GAP_HEIGHT),
+                PANEL_HEIGHT - (wall_heights[n_wall] + WALL_GAP_HEIGHT),
                 matrix::rgb(BG_COLOR)
             );
         }
@@ -186,8 +183,7 @@ void Flappy::render()
         matrix::rgb(BG_COLOR)
     );
 
-    matrix::fillAntiAliaseRect(
-        m,
+    m.fillAntiAliaseRect(
         BIRD_X - BIRD_SIZE,
         bird_y - BIRD_SIZE,
         BIRD_SIZE * 2,
@@ -219,9 +215,9 @@ void Flappy::render()
         matrix::rgb(BG_COLOR)
     );
 
-    m.setCursor(((score > 9) ? ((score > 99) ? 46 : 52) : 58), 1);
-    m.setTextColor(matrix::rgb(TEXT_COLOR));
-    m.printf("%d", score);
+    m.display->setCursor(((score > 9) ? ((score > 99) ? 46 : 52) : 58), 1);
+    m.display->setTextColor(matrix::rgb(TEXT_COLOR));
+    m.display->printf("%d", score);
 
     last_score = score;
 }
@@ -237,21 +233,21 @@ void Flappy::game_over_screen()
         matrix::rgb(BG_COLOR)
     );
 
-    m.setCursor(((score > 9) ? ((score > 99) ? 46 : 52) : 58), 1);
-    m.setTextColor(matrix::rgb(TEXT_COLOR));
+    m.display->setCursor(((score > 9) ? ((score > 99) ? 46 : 52) : 58), 1);
+    m.display->setTextColor(matrix::rgb(TEXT_COLOR));
 
-    m.printf("%d", score);
+    m.display->printf("%d", score);
     highscore = max(highscore, score);
 
-    m.setCursor(((highscore > 9) ? ((highscore > 99) ? 46 : 52) : 58), 9);
-    m.setTextColor(matrix::rgb(TEXT_COLOR));
-    m.printf("%d", highscore);
+    m.display->setCursor(((highscore > 9) ? ((highscore > 99) ? 46 : 52) : 58), 9);
+    m.display->setTextColor(matrix::rgb(TEXT_COLOR));
+    m.display->printf("%d", highscore);
 }
 
 
 void Flappy::reset()
 {
-    matrix::clear(m, {BG_COLOR});
+    m.clear({BG_COLOR});
 
     // reset game variables
     bird_y = BIRD_SIZE;
