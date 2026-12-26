@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "controller.hpp"
 #include "display.hpp"
 #include "menu.hpp"
@@ -63,30 +65,35 @@ bool Menu::settingsPage(uint8_t button_presses)
     uint i_setting = 0;
     // for (auto &[name, value]: g[current_page]->getSettings())
 
-    std::vector<std::pair<const char*, std::pair<double, double>>> settings_values = g[current_page]->getSettings();
-    
-    printf("size: %d", settings_values.size());
+    std::vector<std::pair<const char*, std::array<double, 4>>> settings_values = g[current_page]->getSettings();
+    double
+        curr_val = settings_values[selected_item].second[0],
+        val_step = settings_values[selected_item].second[1],
+        val_min = settings_values[selected_item].second[2],
+        val_max = settings_values[selected_item].second[3];
+
+        printf("size: %d", settings_values.size());
     if (selected_item >= settings_values.size())
         selected_item = settings_values.size() - 1;
 
     // change settings
     if (button_presses & JOY_LEFT)
     {
-        settings_values[selected_item].second.first -= settings_values[selected_item].second.second;
-        g[current_page]->setSetting(selected_item, settings_values[selected_item].second.first);
+        curr_val = std::clamp(curr_val - val_step, val_min, val_max);
+        g[current_page]->setSetting(selected_item, curr_val);
 
     }
 
     else if (button_presses & JOY_RIGHT)
     {
-        settings_values[selected_item].second.first += settings_values[selected_item].second.second;
-        g[current_page]->setSetting(selected_item, settings_values[selected_item].second.first);
+        curr_val = std::clamp(curr_val + val_step, val_min, val_max);
+        g[current_page]->setSetting(selected_item, curr_val);
     }
 
     for (; i_setting < settings_values.size(); i_setting++)
     {
         const char *name = settings_values[i_setting].first;
-        double value = settings_values[i_setting].second.first;
+        double value = settings_values[i_setting].second[0];
         m.display->setCursor(2, 3 + 10 * i_setting);
 
         if (i_setting == selected_item)

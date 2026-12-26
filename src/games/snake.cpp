@@ -29,7 +29,29 @@ void Snake::reset_snake()
 void Snake::generate_apple()
 {
     // delete last apple
-    apple_pos = {random(0, GAME_SIZE_X), random(0, GAME_SIZE_Y)};
+    bool inside;
+    for (;;)
+    {
+        apple_pos = {random(0, GAME_SIZE_X), random(0, GAME_SIZE_Y)};
+
+        // check if inside of snake
+        inside = false;
+        for (uint i = 0; i < size; i++)
+        {
+            if (
+                apple_pos.x == positions[i].x
+                && apple_pos.y == positions[i].y
+            )
+            {
+                inside = true;
+                break;
+            }
+        }
+
+        // exit loop if apple is not inside snake
+        if (!inside)
+            break;
+    }
 }
 
 
@@ -112,7 +134,29 @@ bool Snake::step(double delta)
         || !(0 <= positions[0].y && positions[0].y < GAME_SIZE_Y)
     )
     {
-        return false;
+        if (loop_walls)
+        {
+            if (positions[0].x < 0)
+            {
+                positions[0].x = GAME_SIZE_X - 1;
+            }
+            else if (positions[0].x >= GAME_SIZE_X)
+            {
+                positions[0].x = 0;
+            }
+            else if (positions[0].y < 0)
+            {
+                positions[0].y = GAME_SIZE_Y - 1;
+            }
+            else if (positions[0].y >= GAME_SIZE_Y)
+            {
+                positions[0].y = 0;
+            }
+        }
+        else
+        {
+            return false;
+        }
     }
 
 
@@ -217,9 +261,12 @@ void Snake::drawTitle()
 }
 
 
-std::vector<std::pair<const char*, std::pair<double, double>>> Snake::getSettings()
+std::vector<std::pair<const char*, std::array<double, 4>>> Snake::getSettings()
 {
-    return {{"time", {step_time, .01}}};
+    return {
+        {"time", {step_time, .01, 0.01, 1}},
+        {"loop", {(double)loop_walls, 1, 0, 1}}
+    };
 }
 
 
@@ -229,5 +276,8 @@ void Snake::setSetting(uint setting_id, double value)
     {
         case 0:
             step_time = value;
+        
+        case 1:
+            loop_walls = value;
     }
 }

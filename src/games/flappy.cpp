@@ -304,9 +304,12 @@ void Flappy::drawTitle()
 }
 
 
-std::vector<std::pair<const char*, std::pair<double, double>>> Flappy::getSettings()
+std::vector<std::pair<const char*, std::array<double, 4>>> Flappy::getSettings()
 {
-    return {{"vel", {start_speed, .1}}, {"acc", {acc, .05}}};
+    return {
+        {"vel", {start_speed, .1, 1, 100}},
+        {"acc", {acc, .05, 0.05, 1}}
+    };
 }
 
 

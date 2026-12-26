@@ -83,10 +83,10 @@ namespace base
             virtual void drawTitle();
 
             /**
-             * @brief returns the number of settings (settings names are seperated by \t)
+             * @brief returns list of (setting name, (value, step, min, max))
              * 
             */
-            virtual std::vector<std::pair<const char*, std::pair<double, double>>> getSettings();
+            virtual std::vector<std::pair<const char*, std::array<double, 4>>> getSettings();
 
             /**
              * @brief change a setting

@@ -25,6 +25,7 @@ namespace snake
     {
         private:
             double step_time = STEP_TIME;
+            bool loop_walls = false;
 
             matrix::Matrix &m;
             controller::Controller &control;
@@ -51,7 +52,7 @@ namespace snake
             const char *getName() override;
             void drawTitle() override;
 
-            std::vector<std::pair<const char*, std::pair<double, double>>> getSettings() override;
+            std::vector<std::pair<const char*, std::array<double, 4>>> getSettings() override;
             void setSetting(uint setting_id, double value) override;
     };
 }
